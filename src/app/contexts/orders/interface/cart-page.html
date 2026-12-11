@@ -1,0 +1,44 @@
+<section class="container page">
+  <a routerLink="/" class="back-link"><app-icon name="back"/> {{ i18n.t('backStore') }}</a>
+  <h1>{{ i18n.t('basketTitle') }}</h1>
+  @if (loading()) {
+    <p class="empty-state" role="status">{{ i18n.t('loading') }}</p>
+  } @else if (failed()) {
+    <div class="empty-state"><p role="alert">{{ i18n.t('cartError') }}</p>
+      <button type="button" class="button secondary" (click)="load()">{{ i18n.t('retry') }}</button></div>
+  } @else {
+    @if (feedback(); as key) {
+      <p class="error" role="alert">{{ i18n.t(key) }}</p>
+      @if (key === 'checkoutError') { <a class="text-link" routerLink="/orders">{{ i18n.t('orders') }}</a> }
+    }
+    @if (!shopping.basket().count) {
+      <div class="empty-state"><p>{{ i18n.t('basketEmpty') }}</p>
+        <a class="button" routerLink="/">{{ i18n.t('shopCollection') }}</a></div>
+    } @else {
+      @let basket = shopping.basket();
+      <div class="layout">
+        <ul class="line-list panel">
+          @for (item of basket.items; track item.itemId) {
+            <li class="row">
+              <div><strong>{{ i18n.text(item.productName) }}</strong>
+                <small>{{ i18n.t('quantity') }} {{ item.quantity }} · {{ i18n.money(item.unitPrice, item.currency) }}</small>
+              </div>
+              <strong>{{ i18n.money(item.subtotal, item.currency) }}</strong>
+              <button class="text-link" type="button" [disabled]="shopping.busy()" (click)="remove(item.itemId)">
+                {{ i18n.t('remove') }}<span class="visually-hidden"> {{ i18n.text(item.productName) }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+        <aside class="panel stack">
+          <h2>{{ i18n.t('summary') }}</h2>
+          <div class="total"><strong>{{ i18n.t('total') }}</strong><strong>{{ i18n.money(basket.total, basket.currency) }}</strong></div>
+          <p class="muted">{{ i18n.t(demo ? 'checkoutDemo' : 'checkoutApi') }}</p>
+          <button class="button" type="button" [disabled]="shopping.busy() || checkoutBusy()" (click)="checkout()">
+            {{ i18n.t(checkoutBusy() ? 'checkoutBusy' : 'confirm') }} <app-icon name="arrow"/>
+          </button>
+        </aside>
+      </div>
+    }
+  }
+</section>

@@ -1,0 +1,87 @@
+<section class="container page admin">
+  <h1>{{ i18n.t('admin') }}</h1>
+  @if (account.customer()?.role !== 'ADMIN') {
+    <div class="panel stack">
+      <p role="alert">{{ i18n.t('adminForbidden') }}</p>
+      <div><a class="button secondary" routerLink="/account">{{ i18n.t('account') }}</a></div>
+    </div>
+  } @else {
+    <div class="admin-layout">
+      <nav class="admin-nav" [attr.aria-label]="i18n.t('admin')">
+        @for (item of sections; track item) {
+          <button type="button" [attr.aria-pressed]="section() === item" [disabled]="busy()" (click)="select(item)">
+            {{ i18n.t(item) }}
+          </button>
+        }
+      </nav>
+      <section class="panel stack" [attr.aria-busy]="busy()">
+        <h2>{{ i18n.t(section()) }}</h2>
+        @if (error(); as key) { <p class="error" role="alert">{{ i18n.t(key) }}</p> }
+        @if (busy()) { <p class="muted" role="status">{{ i18n.t('loading') }}</p> }
+
+        @switch (section()) {
+          @case ('salesReports') {
+            <form class="form" (submit)="$event.preventDefault(); generate(start.value, end.value)">
+              <div class="form-row">
+                <label>{{ i18n.t('startDate') }}<input type="date" required #start></label>
+                <label>{{ i18n.t('endDate') }}<input type="date" required #end></label>
+              </div>
+              <div><button class="button" type="submit" [disabled]="busy()">{{ i18n.t('generateCSV') }}</button></div>
+            </form>
+            @if (report(); as item) {
+              <div class="result">
+                <p class="notice" role="status">{{ i18n.t('adminReportReady') }} {{ i18n.t('adminRows') }} {{ item.rows }}</p>
+                <button class="button secondary" type="button" [disabled]="busy()" (click)="download(item)">{{ i18n.t('downloadCSV') }}</button>
+              </div>
+            }
+          }
+
+          @case ('orderRelationships') {
+            <form class="form" (submit)="$event.preventDefault(); lookup(order.value)">
+              <label>{{ i18n.t('orderId') }}<input type="text" required maxlength="36" spellcheck="false" #order></label>
+              <div><button type="submit" class="button" [disabled]="busy()">{{ i18n.t('adminSearch') }}</button></div>
+            </form>
+            @if (edges(); as list) { <app-relationship-list [relationships]="list"/> }
+          }
+
+          @case ('knowledgeQuery') {
+            <form class="form" (submit)="$event.preventDefault(); ask(question.value, order.value)">
+              <label>{{ i18n.t('adminQuestion') }}<textarea required rows="3" maxlength="1200" #question></textarea></label>
+              <label>{{ i18n.t('optionalOrderId') }}<input type="text" maxlength="36" spellcheck="false" #order></label>
+              <div><button type="submit" class="button" [disabled]="busy()">{{ i18n.t('adminSearch') }}</button></div>
+            </form>
+            @if (knowledge(); as result) {
+              <div class="result">
+                <h3>{{ i18n.t('adminAnswer') }}</h3>
+                <p class="answer">{{ result.answer }}</p>
+                @if (result.sources.length) {
+                  <h3>{{ i18n.t('adminSources') }}</h3>
+                  @for (source of result.sources; track source.documentId + ':' + source.fragment) {
+                    <details><summary>{{ source.name }} · {{ i18n.t('adminFragment') }} {{ source.fragment + 1 }}</summary>
+                      <p>{{ source.content }}</p></details>
+                  }
+                }
+                @if (result.relationships.length) {
+                  <h3>{{ i18n.t('orderRelationships') }}</h3>
+                  <app-relationship-list [relationships]="result.relationships"/>
+                }
+              </div>
+            }
+          }
+
+          @case ('documentIndex') {
+            <form class="form" (submit)="$event.preventDefault(); index(file, order.value)">
+              <label>{{ i18n.t('adminFile') }}<input type="file" accept=".txt,.md" aria-describedby="file-hint" required #file></label>
+              <small id="file-hint" class="muted">{{ i18n.t('adminFileHint') }}</small>
+              <label>{{ i18n.t('optionalOrderId') }}<input type="text" maxlength="36" spellcheck="false" #order></label>
+              <div><button type="submit" class="button" [disabled]="busy()">{{ i18n.t('documentIndex') }}</button></div>
+            </form>
+            @if (indexed(); as item) {
+              <p class="notice" role="status">{{ i18n.t('adminDocumentReady') }} {{ item.name }}</p>
+            }
+          }
+        }
+      </section>
+    </div>
+  }
+</section>

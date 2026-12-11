@@ -1,0 +1,26 @@
+<section class="container page narrow">
+  <h1>{{ i18n.t('ordersTitle') }}</h1>
+  @if (loading()) {
+    <p class="empty-state" role="status">{{ i18n.t('loading') }}</p>
+  } @else if (failed()) {
+    <div class="empty-state"><p role="alert">{{ i18n.t('operationError') }}</p>
+      <button type="button" class="button secondary" (click)="load()">{{ i18n.t('retry') }}</button></div>
+  } @else if (orders().length) {
+    <ul class="line-list panel">
+      @for (item of orders(); track item.orderId) {
+        <li>
+          <a class="row order-link" [routerLink]="['/orders', item.orderId]">
+            <div>
+              <strong>{{ i18n.t('orderNumber') }} #{{ item.orderId.slice(0, 8).toUpperCase() }}</strong>
+              <small>{{ i18n.date(item.createdAt) }} · {{ i18n.t(status(item.status)) }}</small>
+            </div>
+            <strong>{{ i18n.money(item.total, item.currency) }} <app-icon name="chevron"/></strong>
+          </a>
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="empty-state"><p>{{ i18n.t('ordersEmpty') }}</p>
+      <a class="button" routerLink="/">{{ i18n.t('shopCollection') }}</a></div>
+  }
+</section>

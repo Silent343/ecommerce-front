@@ -1,0 +1,36 @@
+<section class="container page">
+  <a routerLink="/" class="back-link"><app-icon name="back"/> {{ i18n.t('backStore') }}</a>
+  @if (loading()) {
+    <p class="empty-state" role="status">{{ i18n.t('loading') }}</p>
+  } @else if (failed()) {
+    <div class="empty-state"><p role="alert">{{ i18n.t('catalogError') }}</p>
+      <button type="button" class="button secondary" (click)="load()">{{ i18n.t('retry') }}</button></div>
+  } @else if (product(); as item) {
+    <div class="detail">
+      <app-product-photo [src]="item.photo" [alt]="i18n.text(item.name)" [eager]="true"/>
+      <div>
+        <p class="eyebrow">{{ i18n.t(item.available ? 'inStock' : 'soldOut') }}</p>
+        <h1>{{ i18n.text(item.name) }}</h1>
+        <p class="price">{{ i18n.money(item.price, item.currency) }}</p>
+        <p class="description">{{ i18n.text(item.description) }}</p>
+        @if (item.available) {
+          <form class="actions" (submit)="$event.preventDefault(); add(item)">
+            <label class="quantity">{{ i18n.t('quantity') }}
+              <input type="number" min="1" [max]="item.stock" required [value]="quantity()"
+                (input)="quantity.set($any($event.target).valueAsNumber)">
+            </label>
+            <button class="button" type="submit" [disabled]="shopping.busy()">
+              <app-icon name="bag"/> {{ i18n.t('add') }}
+            </button>
+          </form>
+        }
+        @if (feedback(); as key) {
+          <p [class]="key === 'added' ? 'notice' : 'error'" role="status">{{ i18n.t(key) }}</p>
+          @if (key === 'added') { <a class="text-link" routerLink="/cart">{{ i18n.t('viewBasket') }}</a> }
+        }
+      </div>
+    </div>
+  } @else {
+    <p class="empty-state">{{ i18n.t('productMissing') }}</p>
+  }
+</section>

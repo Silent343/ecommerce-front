@@ -1,0 +1,18 @@
+.admin { max-width: 1100px; }
+.admin-layout { display: grid; grid-template-columns: 215px minmax(0, 1fr); gap: clamp(16px, 3vw, 32px); align-items: start; }
+.admin-nav { display: grid; align-items: start; gap: 5px; }
+.admin-nav button { min-height: 44px; padding: 8px 11px; border: 0; border-radius: 6px; background: transparent; text-align: start; }
+.admin-nav button:hover, .admin-nav button[aria-pressed=true] { background: var(--surface-strong); color: var(--accent); }
+.admin-nav button[aria-pressed=true] { font-weight: 750; }
+textarea { resize: vertical; min-height: 72px; width: 100%; color: inherit; font: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; }
+input[type=date] { min-width: 0; }
+.result { border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 8px; overflow-wrap: anywhere; }
+.result > * { margin: 0; }
+.result button { justify-self: start; }
+.answer, details p { white-space: pre-wrap; }
+details { padding: 8px 0; }
+summary { cursor: pointer; }
+@media (max-width: 680px) {
+  .admin-layout { grid-template-columns: 1fr; }
+  .admin-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

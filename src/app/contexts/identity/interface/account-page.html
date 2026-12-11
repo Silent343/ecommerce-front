@@ -1,0 +1,47 @@
+<section class="container page narrow">
+  <h1>{{ i18n.t('account') }}</h1>
+  @if (demo) {
+    <div class="panel stack">
+      <h2>{{ i18n.t('demo') }}</h2>
+      <p>{{ i18n.t('demoAccount') }}</p>
+      <div class="actions"><a class="button" routerLink="/">{{ i18n.t('store') }}</a>
+        <a class="button secondary" routerLink="/orders">{{ i18n.t('orders') }}</a></div>
+    </div>
+  } @else if (account.customer(); as customer) {
+    <div class="panel stack">
+      <h2>{{ customer.firstName }} {{ customer.lastName }}</h2>
+      <p>{{ customer.email }}</p>
+      <div class="actions">
+        <a class="button" routerLink="/orders">{{ i18n.t('orders') }}</a>
+        <a class="button secondary" routerLink="/notifications">{{ i18n.t('notifications') }}</a>
+        <button type="button" class="button secondary" (click)="account.signOut()">{{ i18n.t('signOut') }}</button>
+      </div>
+    </div>
+  } @else {
+    <form class="panel form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <h2>{{ i18n.t(creating() ? 'register' : 'signIn') }}</h2>
+      <p class="muted">{{ i18n.t('signinHint') }}</p>
+      @if (registered()) { <p class="notice" role="status">{{ i18n.t('registered') }}</p> }
+      @if (feedback(); as key) { <p class="error" role="alert">{{ i18n.t(key) }}</p> }
+      @if (creating()) {
+        <div class="form-row">
+          <label>{{ i18n.t('firstName') }}<input formControlName="firstName" autocomplete="given-name" required></label>
+          <label>{{ i18n.t('lastName') }}<input formControlName="lastName" autocomplete="family-name" required></label>
+        </div>
+      }
+      <label>{{ i18n.t('email') }}<input type="email" formControlName="email" autocomplete="email" required></label>
+      <label>{{ i18n.t('password') }}
+        <input type="password" formControlName="password" required
+          [attr.aria-describedby]="creating() ? 'password-hint' : null"
+          [attr.autocomplete]="creating() ? 'new-password' : 'current-password'">
+      </label>
+      @if (creating()) { <small class="muted" id="password-hint">{{ i18n.t('passwordHint') }}</small> }
+      <div class="actions">
+        <button class="button" type="submit" [disabled]="busy()">{{ i18n.t(busy() ? 'loading' : creating() ? 'register' : 'signIn') }}</button>
+        <button class="button secondary" type="button" [disabled]="busy()" (click)="toggleMode()">
+          {{ i18n.t(creating() ? 'signIn' : 'register') }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

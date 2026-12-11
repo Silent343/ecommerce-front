@@ -1,0 +1,74 @@
+<div class="container storefront">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow">{{ i18n.t('collection') }}</p>
+      <h1 id="hero-title">{{ i18n.t('heroTitle') }}</h1>
+      <p class="hero-description">{{ i18n.t('heroBody') }}</p>
+      <button class="button hero-button" type="button" (click)="goToCollection(collection)">
+        {{ i18n.t('shopCollection') }} <app-icon name="arrow" />
+      </button>
+    </div>
+    <img class="hero-photo" src="/images/hero.webp" [alt]="i18n.t('photoHero')" fetchpriority="high"
+      width="1200" height="800">
+  </section>
+
+  <section class="collection" aria-labelledby="collection-title" tabindex="-1" #collection>
+    <div class="collection-heading">
+      <h2 id="collection-title">{{ i18n.t('selection') }}</h2>
+      <p>{{ i18n.t('catalogHint') }}</p>
+    </div>
+    @if (loading()) {
+      <p class="empty-state" role="status">{{ i18n.t('loading') }}</p>
+    } @else if (failed()) {
+      <div class="empty-state"><p role="alert">{{ i18n.t('catalogError') }}</p>
+        <button class="button secondary" (click)="load()">{{ i18n.t('retry') }}</button>
+      </div>
+    } @else if (!data()?.products?.length) {
+      <p class="empty-state">{{ i18n.t('emptyCatalog') }}</p>
+    } @else {
+      <div class="tools">
+        <div class="filters">
+          <button type="button" [attr.aria-pressed]="!category()" (click)="filter('')">{{ i18n.t('all') }}</button>
+          @for (option of data()?.categories ?? []; track option.id) {
+            <button type="button" [attr.aria-pressed]="category() === option.id" (click)="filter(option.id)">
+              {{ i18n.text(option.name) }}
+            </button>
+          }
+        </div>
+        <div class="inputs">
+          <label class="search">
+            <app-icon name="search" />
+            <input type="search" [attr.aria-label]="i18n.t('search')" [placeholder]="i18n.t('search')"
+              [value]="query()" (input)="query.set($any($event.target).value)">
+          </label>
+          <select [attr.aria-label]="i18n.t('sort')" [value]="sort()" (change)="sort.set($any($event.target).value)">
+            <option value="featured">{{ i18n.t('featured') }}</option>
+            <option value="low">{{ i18n.t('low') }}</option>
+            <option value="high">{{ i18n.t('high') }}</option>
+          </select>
+        </div>
+      </div>
+      @if (products().length) {
+        <div class="product-grid">
+          @for (product of products(); track product.id) {
+            <a class="product-card" [routerLink]="['/product', product.id]">
+              <app-product-photo [src]="product.photo" />
+              <div class="product-info">
+                <div>
+                  <h3>{{ i18n.text(product.name) }}</h3>
+                  <p>{{ i18n.money(product.price, product.currency) }}</p>
+                </div>
+                <span class="product-arrow"><app-icon name="arrow" /></span>
+              </div>
+            </a>
+          }
+        </div>
+      } @else {
+        <div class="empty-state" role="status">
+          <p>{{ i18n.t('noResults') }}</p>
+          <button class="button secondary" type="button" (click)="reset()">{{ i18n.t('reset') }}</button>
+        </div>
+      }
+    }
+  </section>
+</div>

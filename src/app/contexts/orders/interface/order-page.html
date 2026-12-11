@@ -1,0 +1,39 @@
+<section class="container page narrow">
+  <a routerLink="/orders" class="back-link"><app-icon name="back"/> {{ i18n.t('backOrders') }}</a>
+  <h1>{{ i18n.t('orderDetail') }}</h1>
+  @if (placed) { <p class="notice" role="status"><app-icon name="check"/> {{ i18n.t('placed') }}</p> }
+  @if (loading()) {
+    <p class="empty-state" role="status">{{ i18n.t('loading') }}</p>
+  } @else if (failed()) {
+    <div class="empty-state"><p role="alert">{{ i18n.t('operationError') }}</p>
+      <button class="button secondary" type="button" (click)="load()">{{ i18n.t('retry') }}</button></div>
+  } @else if (order(); as item) {
+    <section class="panel stack">
+      <div class="row">
+        <div><h2>{{ i18n.t('orderNumber') }} #{{ item.orderId.slice(0, 8).toUpperCase() }}</h2>
+          <small>{{ i18n.date(item.createdAt) }}</small></div>
+        <span class="status">{{ i18n.t(status(item.status)) }}</span>
+      </div>
+      <ul class="line-list">
+        @for (line of item.items; track line.itemId) {
+          <li class="row"><div><strong>{{ i18n.text(line.productName) }}</strong>
+              <small>{{ i18n.t('quantity') }} {{ line.quantity }}</small></div>
+            <strong>{{ i18n.money(line.subtotal, line.currency) }}</strong></li>
+        }
+      </ul>
+      <div class="row"><strong>{{ i18n.t('total') }}</strong><strong>{{ i18n.money(item.total, item.currency) }}</strong></div>
+      @if (mutationFailed()) { <p class="error" role="alert">{{ i18n.t('operationError') }}</p> }
+      @if (!demo) {
+        <div class="actions">
+          <button type="button" class="button secondary" [disabled]="busy()" (click)="load()">{{ i18n.t('refresh') }}</button>
+          @if (item.canCancel) {
+            <button type="button" class="button secondary" [disabled]="busy()" (click)="cancel(item)">{{ i18n.t('cancel') }}</button>
+          }
+        </div>
+      }
+    </section>
+    @if (!demo) { <app-payment-summary [orderId]="item.orderId" [revision]="revision()"/> }
+  } @else {
+    <p class="empty-state">{{ i18n.t('missing') }}</p>
+  }
+</section>
